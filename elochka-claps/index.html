@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Наряди ёлочку — Навигатор детского развития</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#082f61;font-family:Arial,sans-serif}
+#app{position:relative;width:100%;height:100dvh;overflow:hidden;background:#082f61}
+.screen{position:absolute;inset:0;display:none}.screen.active{display:flex}
+#home{background:#123d75 url("assets/a7e005ffb0ffe733.png") center/contain no-repeat;align-items:flex-end;justify-content:center;padding:0 12px 3%;gap:12px}
+.btn{border:3px solid #fff2bd;border-radius:28px;padding:12px 23px;background:linear-gradient(#fff18c,#f4ae22);color:#663c00;font-weight:900;font-size:clamp(15px,2vw,22px);box-shadow:0 4px 0 #9c610a;cursor:pointer}
+#videoScreen{background:radial-gradient(circle,#236ab2,#052b5b);align-items:center;justify-content:center;flex-direction:column;padding:14px;gap:12px}
+#videoScreen h2{color:#fff;text-align:center;margin:0;font-size:clamp(20px,3vw,30px)}
+#elaVideo{max-width:min(86vw,620px);max-height:68dvh;width:auto;height:auto;border:4px solid #fff;border-radius:16px;background:#102b4b}
+.videoActions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#game{background:#082f61;align-items:center;justify-content:center}
+#treeImage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#082f61}
+#brand{position:absolute;z-index:5;left:50%;top:7px;transform:translateX(-50%);padding:4px 12px;border-radius:18px;background:#fff9e9df;border:2px solid #f4c04d;color:#07569e;font-weight:900;font-size:clamp(10px,1.3vw,15px);white-space:nowrap}
+#rhythm{position:absolute;z-index:6;top:44px;left:50%;transform:translateX(-50%);width:min(96%,950px);display:flex;justify-content:center;align-items:center;gap:clamp(3px,.55vw,8px);opacity:0;transition:opacity .25s;pointer-events:none}
+#rhythm.visible{opacity:1}
+.beat{height:clamp(26px,4.2vh,38px);min-width:clamp(19px,2.4vw,31px);display:flex;align-items:center;justify-content:center;gap:2px;transition:transform .15s,filter .15s}
+.beat.active{transform:scale(1.35);filter:drop-shadow(0 0 7px #ffe65a)}
+.beat.done{opacity:.42}
+.dot{width:clamp(10px,1.25vw,15px);height:clamp(10px,1.25vw,15px);border-radius:50%;border:1px solid #fff5c8;background:radial-gradient(circle at 30% 23%,#fff,#fff0a5 18%,#f2b51e 62%,#a65f00);box-shadow:0 0 5px #ffd84c}
+.dot.red{background:radial-gradient(circle at 30% 23%,#fff,#ffc2c4 18%,#e83342 62%,#8d001d);box-shadow:0 0 5px #ff8b93}
+#flightLayer{position:absolute;inset:0;z-index:4;pointer-events:none}
+.fly{position:absolute;width:clamp(22px,3vw,40px);aspect-ratio:1;border-radius:50%;border:2px solid #fff5ce;box-shadow:0 0 18px #ffdf59,inset -4px -6px 8px #75440066;transition:transform .48s cubic-bezier(.16,.76,.2,1)}
+.fly.gold,.hung.gold{background:radial-gradient(circle at 30% 23%,#fff,#fff0a5 18%,#f2b51e 62%,#a65f00)}
+.fly.red,.hung.red{background:radial-gradient(circle at 30% 23%,#fff,#ffc2c4 18%,#e83342 62%,#8d001d);box-shadow:0 0 18px #ff8b93,inset -4px -6px 8px #65001d66}
+.hung{position:absolute;z-index:3;width:clamp(20px,2.8vw,36px);aspect-ratio:1;border-radius:50%;border:2px solid #fff5ce;transform:translate(-50%,-50%);box-shadow:0 0 12px #ffe878,inset -4px -6px 8px #75440066}
+#hint{position:absolute;z-index:6;bottom:8px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:14px;background:#fff9e9dc;color:#07569e;font-weight:900;font-size:clamp(11px,1.4vw,16px);white-space:nowrap}
+#replayEla{position:absolute;z-index:8;top:8px;right:8px;border:2px solid #fff3bd;border-radius:20px;padding:7px 12px;background:#fff9e9ed;color:#07569e;font-weight:900;cursor:pointer;font-size:clamp(10px,1.2vw,14px)}
+#finish{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:#052958aa;padding:16px}
+#finish.show{display:flex}.finishbox{background:#fff8e9;border:4px solid #f4c04d;border-radius:24px;padding:22px;text-align:center;color:#07569e;max-width:480px}
+#footer{position:absolute;z-index:5;bottom:4px;right:8px;color:white;text-shadow:0 2px 4px #002;font-weight:800;font-size:10px}
+@media(max-width:700px){#home{background-size:contain;background-position:center;padding-bottom:5%;gap:7px}.btn{font-size:14px;padding:10px 15px}#treeImage{object-fit:contain;width:100%;height:100%}#rhythm{top:43px;gap:1px;width:98%}.beat{min-width:0;flex:1;height:30px}.dot{width:8px;height:8px}#brand{font-size:9px;top:5px}#hint{white-space:normal;text-align:center;width:92%;bottom:4px}#replayEla{top:auto;bottom:38px;right:6px}}
+.realLogo{position:absolute;top:8px;left:8px;width:clamp(75px,13vw,155px);height:auto;z-index:9;pointer-events:none}.screen .signature{position:absolute;bottom:4px;left:8px;color:white;font-size:11px;text-shadow:0 1px 4px black} #videoScreen h2{max-width:65%;} #rhythm{top:48px;width:min(72%,950px)} @media(max-width:700px){#rhythm{top:85px;width:96%}.realLogo{width:80px}} #game{display:none;flex-direction:column;padding:100px 0 32px}#game.active{display:flex}#treeImage{position:relative;inset:auto;width:100%;height:100%;min-height:0;object-fit:contain}#rhythm{top:12px;width: min(74%,850px);gap:clamp(3px,1vw,14px)}.beat{min-width:0;flex:0 1 auto;height:52px;gap:3px}.dot{width:clamp(13px,3.2vw,38px);height:clamp(13px,3.2vw,38px);flex-shrink:0}.dot:before{content:'';display:block;width:35%;height:17%;background:#ffe5a0;margin:-12% auto 0;border-radius:2px}.beat.done{opacity:.35}#home{padding-bottom:1%}#hint{display:none}@media(max-width:700px){#game{padding-top:120px}#rhythm{top:78px;width:98%;gap:3px}.beat{height:34px}.dot{width:clamp(12px,5vw,25px);height:clamp(12px,5vw,25px)}} .homeTitle{position:absolute;top:3%;left:20%;right:10%;text-align:center;color:white;text-shadow:0 2px 6px #003;font-size:clamp(20px,4vw,48px)}#videoWrap{position:relative;display:flex;justify-content:center;min-height:0}#demoBalls{position:absolute;bottom:15%;left:5%;right:5%;display:flex;justify-content:center;gap:8px;pointer-events:none}#demoBalls .dot{width:30px;height:30px;animation:pop .45s both}@keyframes pop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.3);opacity:1}100%{transform:scale(1);opacity:1}}#finish:not(.show){display:none!important;pointer-events:none} #home{padding:0;align-items:center;justify-content:center;background-size:contain!important}#coverStage{position:relative;width:min(100vw,177.586dvh);aspect-ratio:1648/928;}#watchEla{position:absolute;left:38%;top:71%;width:33%;height:16%;background:transparent;border:0;cursor:pointer;border-radius:40px;}#watchEla:focus-visible{outline:4px solid white} #demoBalls{bottom:8%;left:auto;right:5%;gap:10px}#demoBalls .dot{width:clamp(25px,5vw,46px);height:clamp(25px,5vw,46px)} </style></head>
+<body><div id="app">
+<section id="home" class="screen active"><div id="coverStage"><button id="watchEla" aria-label="Начать игру"></button></div></section>
+<section id="videoScreen" class="screen"><img class="realLogo" alt="Навигатор детского развития" src="assets/4c0346fc55b37218.png">
+ <h2>Привет! Давай нарядим ёлочку вместе!</h2>
+ <div id="videoWrap"><video id="elaVideo" playsinline controls preload="metadata"><source src="assets/d24b97edfde42904.mp4" type="video/mp4"></video><div id="demoBalls"></div></div>
+ <div class="videoActions">
+  <button class="btn" id="replayVideo">↻ Посмотреть Элю ещё раз</button>
+  <button class="btn" id="continueGame">🎵 Перейти к игре</button>
+  <button class="btn" id="backHome">⌂ На главную</button>
+ </div>
+</section>
+<section id="game" class="screen"><img class="realLogo" alt="Навигатор детского развития" src="assets/4c0346fc55b37218.png">
+ <img id="treeImage" alt="Большая нарядная ёлка в зимнем лесу" src="assets/a587cb0ced6ccd8e.png">
+ 
+ <div id="rhythm"></div><div id="flightLayer"></div>
+ <button id="replayEla">↻ Эля ещё раз</button>
+ <div id="hint">Слушай песню и хлопай! Шарики полетят сами.</div>
+ <div id="footer">мелкая-моторика.рф · Автор: Эльвира Смирнова</div>
+</section>
+<div id="finish"><div class="finishbox"><div style="font-size:52px">🎄✨🎁</div><h1>Ёлочка нарядная!</h1><p>Ты хлопал под песню, а шарики украсили ёлочку!</p><button class="btn" id="playAgain">↻ Сыграть ещё раз</button><button class="btn" id="homeAgain">⌂ На главную</button></div></div>
+<audio id="song" preload="auto" src="assets/06cef248dfd9509a.mp3"></audio>
+</div>
+<script>
+const pattern=[1,2,1,2,1,1,1,1,1];
+const song=document.getElementById('song'),video=document.getElementById('elaVideo'),rhythm=document.getElementById('rhythm'),layer=document.getElementById('flightLayer');
+const targets=[[44,40],[55,44],[61,49],[42,52],[51,58],[64,59],[38,64],[56,67],[70,65],[46,72],[34,54],[66,51],[51,46],[60,72],[40,75],[72,74],[31,66],[55,79]];
+let timers=[],running=false,runStarted=0;
+function show(id){document.getElementById("finish").classList.remove("show");document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function makeRhythm(){rhythm.innerHTML='';pattern.forEach((n,i)=>{const el=document.createElement('div');el.className='beat';el.id='beat'+i;el.innerHTML=n===1?'<i class="dot"></i>':'<i class="dot red"></i><i class="dot red"></i>';rhythm.appendChild(el)})}
+function flyBall(x,y,color,delay){const id=setTimeout(()=>{if(!running)return;const f=document.createElement('div');f.className='fly '+color;const dot=document.querySelector('.beat.active .dot');const r=dot?dot.getBoundingClientRect():layer.getBoundingClientRect(),l=layer.getBoundingClientRect();const sx=(r.left+r.width/2-l.left)/l.width*100,sy=(r.top+r.height/2-l.top)/l.height*100;f.style.left=sx+'%';f.style.top=sy+'%';layer.appendChild(f);requestAnimationFrame(()=>{f.style.transform=`translate(${(x-sx)*layer.clientWidth/100}px,${(y-sy)*layer.clientHeight/100}px) scale(.9)`});timers.push(setTimeout(()=>{if(!running||!f.isConnected)return;f.remove();const h=document.createElement('div');h.className='hung '+color;h.style.left=x+'%';h.style.top=y+'%';layer.appendChild(h)},500))},delay);timers.push(id)}
+let frame=0,last=-1,scene=-1;const scenes=["assets/a587cb0ced6ccd8e.png", "assets/0951033b8a416fbd.jpg", "assets/725ac2f57c3d3efd.jpg"];const preloaded=scenes.map(src=>{let im=new Image();im.src=src;return im});function setScene(t){const n=t>=39?2:t>=23?1:0;if(n===scene)return;scene=n;timers.forEach(clearTimeout);timers=[];layer.innerHTML="";document.getElementById("treeImage").src=scenes[n]}
+const windows=[[6,11],[12,16],[17,21],[23,27],[28,32],[34,38],[39,43],[45,49],[50,55]];
+const fractions=[0,.20,.40,.48,.60,.70,.80,.90,1];
+const events=windows.flatMap(([a,b],cycle)=>fractions.map((f,i)=>({t:a+(b-a)*f,i,cycle})));
+function stopGame(){running=false;cancelAnimationFrame(frame);timers.forEach(clearTimeout);timers=[];song.pause()}
+function tick(){if(!running)return;const t=song.currentTime;setScene(t);while(last+1<events.length && events[last+1].t<=t){const e=events[++last],i=e.i;rhythm.classList.add('visible');document.querySelectorAll('.beat').forEach((el,j)=>{el.classList.toggle('active',j===i);el.classList.toggle('done',j<i)});const p=scene===0?targets[(i+e.cycle*3)%targets.length]:[[47,18],[53,25],[43,32],[56,38],[46,44],[53,50],[40,55],[59,56],[48,61]][i];const rect=document.getElementById('treeImage').getBoundingClientRect(),im=document.getElementById('treeImage'),lr=layer.getBoundingClientRect();const w=Math.min(rect.width,rect.height*im.naturalWidth/im.naturalHeight),h=w*im.naturalHeight/im.naturalWidth;const x=(rect.left-lr.left+(rect.width-w)/2+w*p[0]/100)/lr.width*100,y=(rect.top-lr.top+(rect.height-h)/2+h*p[1]/100)/lr.height*100;if(pattern[i]===1)flyBall(x,y,'gold',0);else{flyBall(x-1,y,'red',0);flyBall(x+1,y,'red',i===1?260:140)}}if(t>55.5)rhythm.classList.remove('visible');frame=requestAnimationFrame(tick)}
+function startGame(){stopGame();show('game');layer.innerHTML='';makeRhythm();rhythm.classList.remove('visible');document.getElementById('finish').classList.remove('show');running=true;last=-1;scene=-1;setScene(0);song.currentTime=0;song.play().then(()=>{frame=requestAnimationFrame(tick)}).catch(()=>{document.getElementById('hint').textContent='Нажми для запуска музыки';document.getElementById('hint').onclick=()=>song.play().then(()=>{frame=requestAnimationFrame(tick)})})}
+function openVideo(){stopGame();show('videoScreen');video.currentTime=0;video.play().catch(()=>{})}
+document.getElementById('watchEla').onclick=openVideo;
+document.getElementById('replayVideo').onclick=()=>{video.currentTime=0;video.play().catch(()=>{})};
+document.getElementById('continueGame').onclick=()=>{video.pause();startGame()};
+document.getElementById('backHome').onclick=()=>{video.pause();show('home')};
+
+document.getElementById('replayEla').onclick=openVideo;
+document.getElementById('playAgain').onclick=startGame;
+document.getElementById('homeAgain').onclick=()=>{stopGame();show('home')};
+song.onended=()=>{if(running){stopGame();document.getElementById('finish').classList.add('show')}};
+video.onended=()=>{video.pause();startGame()};
+makeRhythm();
+const demo=document.getElementById('demoBalls');
+// All cues use the video's media clock, not elapsed wall time.
+const demoCues=[{t:6,end:7.5,n:1},{t:12,end:14,n:2}];
+for(const [a,b] of [[15,21],[22,29],[29,36]]){
+ const weights=[0,1,3,4,6,7,8,9,10];
+ pattern.forEach((n,i)=>demoCues.push({t:a+(b-a)*weights[i]/11,end:a+(b-a)*(i===8?11:weights[i+1])/11,n}));
+}
+let demoLast=-2,demoFrame=0;
+function syncDemo(){const t=video.currentTime;const i=demoCues.findIndex(c=>t>=c.t&&t<c.end);if(i===demoLast)return;demoLast=i;demo.replaceChildren();if(i<0)return;const c=demoCues[i];for(let j=0;j<c.n;j++){const d=document.createElement('i');d.className='dot'+(c.n===2?' red':'');demo.appendChild(d)}}
+function demoLoop(){syncDemo();if(!video.paused&&!video.ended)demoFrame=requestAnimationFrame(demoLoop)}
+video.addEventListener('play',()=>{cancelAnimationFrame(demoFrame);demoLast=-2;demoLoop()});
+video.addEventListener('seeked',syncDemo);video.addEventListener('timeupdate',syncDemo);
+video.addEventListener('pause',()=>{cancelAnimationFrame(demoFrame)});
+video.addEventListener('ended',()=>{cancelAnimationFrame(demoFrame);demo.replaceChildren();demoLast=-2});
+</script></body></html>
