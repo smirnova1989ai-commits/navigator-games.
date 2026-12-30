@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Волшебный фонарик — речевая игра</title>
+<body style="margin:0;background:#101b2a;color:#fff;font:18px Arial,sans-serif;padding:24px;text-align:center">
+<p id="loading" role="status">Загружаем «Волшебный фонарик»…</p>
+<script>
+(async function(){
+  try{
+    const response=await fetch('./fonarik_free_with_offer%20(1).html');
+    if(!response.ok)throw Error('HTTP '+response.status);
+    let html=await response.text();
+    function replaceOnce(from,to){
+      if(html.split(from).length!==2)throw Error('Несовместимая версия игры');
+      html=html.replace(from,()=>to);
+    }
+    replaceOnce('target=-1,found=false,audio=null','target=-1,found=false,matched=false,round=0,audio=null');
+    replaceOnce('function next(){stop();found=false;target=','function next(){stop();found=false;matched=false;round++;target=');
+    replaceOnce("if(!found||target<0)return;if(i!==target){$('instruction').textContent='Попробуй ещё раз!';return}done.add(i);next()",
+      "if(target<0)return;if(i!==target){if(!matched)$('instruction').textContent='Попробуй ещё раз!';return}if(found){done.add(i);next();return}matched=true;$('match').classList.remove('waiting');[...$('match').children].forEach(b=>b.classList.toggle('good',b.querySelector('img')?.alt===data[i].n));$('instruction').textContent='Верно! Теперь найди «'+data[i].n+'» фонариком слева.';");
+    replaceOnce("play(data[i].voice,()=>{if(mode==='sound')play(data[i].sound)});$('found').disabled=false",
+      "play(data[i].voice,()=>{if(mode==='sound')play(data[i].sound)});$('found').disabled=false;if(matched){$('instruction').textContent='Верно! Повтори: '+data[i].s.join(' — ');const r=round;setTimeout(()=>{if(round===r&&target===i&&found&&matched){done.add(i);next()}},2600)}");
+    replaceOnce('#match.waiting{opacity:.55}','#match.waiting{opacity:1}#match button:focus-visible,#picture button:focus-visible{outline:3px solid #ffcb54;outline-offset:1px}');
+    html=html.replaceAll('https://мелкая-моторика.рф','https://navigatorkids.ru').replaceAll('>мелкая-моторика.рф<','>navigatorkids.ru<').replace('href="https://navigatorkids.ru" target="_blank" rel="noopener">Перейти на сайт за полной версией','href="https://navigatorkids.ru/speech-prices" target="_parent">Перейти на сайт за полной версией');
+    document.open();document.write(html);document.close();
+  }catch(error){
+    const status=document.getElementById('loading');
+    if(status){status.textContent='Не удалось загрузить игру. ';const retry=document.createElement('button');retry.textContent='Попробовать ещё раз';retry.onclick=()=>location.reload();status.append(retry)}
+    console.error(error);
+  }
+})();
+</script></body></html>
