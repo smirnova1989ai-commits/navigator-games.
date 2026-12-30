@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Волшебный фонарик — речевая игра</title>
+<body style="margin:0;background:#101b2a;color:#fff;font:18px Arial,sans-serif;padding:24px;text-align:center">
+<p id="loading" role="status">Загружаем «Волшебный фонарик»…</p>
+<script>
+(async function(){
+try{
+  const response=await fetch('./fonarik_free_with_offer%20(1).html');
+  if(!response.ok)throw Error('HTTP '+response.status);
+  let html=await response.text();
+  function replaceOnce(from,to){if(html.split(from).length!==2)throw Error('Несовместимая версия игры');html=html.replace(from,()=>to);}
+  replaceOnce('<button class="mode" data-mode="three">3 слога</button><button class="mode" data-mode="two">Слова из 2 слогов</button>','<button class="mode" data-mode="two">2 слога</button><button class="mode" data-mode="three">3 слога</button>');
+  replaceOnce('<div id="prompt">','<div id="prompt" aria-live="polite">');
+  replaceOnce('<div class="fields"><section><h2>1. Найди фонариком</h2>','<div class="game-tools"><button class="flash" id="toggle">🔦 Включить фонарик</button><button id="newtask">🔊 Послушать</button><button id="reset">↻ Сначала</button></div><div class="fields"><section><h2>1. Найди фонариком</h2>');
+  const oldControls='<div class="controls" style="margin-top:12px">\n<button class="flash" id="toggle">🔦 Включить фонарик</button>\n<button id="found" hidden>✓ Нашёл!</button><button id="newtask">🎯 Новое задание</button>\n<button id="reset">↻ Сначала</button>\n</div>';
+  replaceOnce(oldControls,'<div class="game-actions"><button id="nextTask" disabled>Следующее задание →</button></div>');
+  replaceOnce('Ребёнок нажимает кнопку фонарика и водит мышкой по картине (на планшете — пальцем). Луч открывает небольшой участок изображения. Найди заданное животное, нажми на него, повтори за автором и выбери такую же картинку на втором поле.','Включи фонарик. Води лучом по картинкам, а когда найдёшь нужное животное, нажми на него. Затем выбери такую же картинку справа и нажми «Следующее задание». На телефоне и планшете води пальцем, а для выбора сделай отдельное короткое нажатие.');
+  html=html.replaceAll('https://мелкая-моторика.рф','https://navigatorkids.ru').replaceAll('>мелкая-моторика.рф<','>navigatorkids.ru<').replace('href="https://navigatorkids.ru" target="_blank" rel="noopener">Перейти на сайт за полной версией','href="https://navigatorkids.ru/speech-prices" target="_parent">Перейти на сайт за полной версией');
+  const css=`
+  .game-tools,.game-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .game-actions{justify-content:flex-end}
+  #nextTask{background:#ffcb54;color:#182333}
+  #nextTask:disabled{background:#30445c;color:#bcc9d8;cursor:not-allowed}
+  .fields{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+  .fields h2{font-size:clamp(16px,2vw,20px);margin:8px 0}
+  #board{height:auto;aspect-ratio:auto;cursor:crosshair;touch-action:none}
+  #picture{position:relative;inset:auto;width:100%;height:auto;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-auto-rows:auto;gap:8px;padding:8px;align-content:start}
+  #picture button,#match button{display:block;width:100%;height:auto;aspect-ratio:3/2;min-width:0;min-height:0;max-width:none;max-height:none;overflow:hidden;padding:0;border:3px solid transparent;border-radius:10px;background:#1d3046;cursor:pointer;touch-action:manipulation}
+  #picture button{touch-action:none}
+  #picture img,#match img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  #match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+  #picture button.good,#match button.good{border-color:#7fd66a;outline:2px solid #7fd66a;outline-offset:-2px}
+  #picture button.good{position:relative;z-index:3}
+  #board.solved #dark{opacity:.78}
+  #beam{background:radial-gradient(ellipse var(--beam-rx,1px) var(--beam-ry,1px) at var(--x,50%) var(--y,50%),transparent 0 80%,rgba(0,0,0,.14) 88%,rgba(0,0,0,.94) 100%);}
+  #board.on:not(.solved):not(.beam-ready) #dark{opacity:1}
+  #board.on:not(.solved):not(.beam-ready) #beam{opacity:0}
+  #board.solved #beam{opacity:0}
+  #match.waiting{opacity:.82}
+  #match button:focus-visible,#picture button:focus-visible{outline:3px solid #ffcb54;outline-offset:-3px}
+  #board[data-small="true"]{max-width:540px}
+  #prompt{flex-wrap:wrap}#instruction{flex:1;min-width:160px}
+  @media(max-width:700px){.fields{grid-template-columns:1fr;gap:10px}#picture{gap:5px;padding:5px}#match{max-width:540px;gap:6px}.game-actions{justify-content:stretch}.game-actions button{width:100%}}
+  `;
+  replaceOnce('</style><script>const data=','</style><style>'+css+'</style><script>const data=');
+  const marker='const $=id=>document.getElementById(id);';
+  if(html.split(marker).length!==2)throw Error('Несовместимая логика игры');
+  const start=html.indexOf(marker);
+  const end=html.indexOf('</scr'+'ipt>',start);
+  if(end<0)throw Error('Не найдена логика игры');
+  const logic=`
+const $=id=>document.getElementById(id);
+const calls=['Мяу-мяу','Ав-ав','Му-у','Ме-е','Бе-е','И-го-го','Хрю-хрю','И-а','Ко-ко-ко','Ку-ка-ре-ку','Пи-пи-пи','Кря-кря','Га-га-га','Кар-кар','Пи-пи','Бал-бал','Бе-е','Ква-ква','Цок-цок'];
+let mode='sound',on=false,done=new Set(),pool=[],target=-1,found=false,matched=false,audio=null,token=0,gesture=null;
+const board=$('board'),pic=$('picture'),matches=$('match'),nextButton=$('nextTask');
+function say(text){$('instruction').textContent=text}
+function stop(){token++;if(audio){audio.pause();audio=null}}
+function play(src,cb){if(!src){if(cb)cb();return}const t=token;const player=new Audio(src);audio=player;player.onended=()=>{if(t===token&&cb)cb()};player.play().catch(()=>{if(t===token&&cb)cb()})}
+function cue(){if(target<0)return;stop();play(mode==='sound'&&!found?data[target].sound:data[target].voice)}
+function promptText(){return mode==='sound'?'Кто говорит «'+calls[target]+'»? Найди!':'Найди: '+data[target].n+'!'}
+function tile(i,side){const b=document.createElement('button'),im=new Image();b.type='button';b.dataset.animal=String(i);b.setAttribute('aria-label',data[i].n);im.src=data[i].img;im.alt=data[i].n;im.draggable=false;b.append(im);b.onclick=e=>{
+  if(side==='left'){
+    if(e.detail!==0&&gesture&&(gesture.cancelled||gesture.tile!==b)){gesture=null;return}
+    gesture=null;discover(i);
+  }else match(i);
+};return b}
+function mark(container,i){for(const b of container.children)b.classList.toggle('good',Number(b.dataset.animal)===i)}
+function light(value){on=value;board.classList.remove('beam-ready');board.classList.toggle('on',on);$('toggle').textContent=on?'🔦 Фонарик включён':'🔦 Включить фонарик';$('toggle').setAttribute('aria-pressed',String(on))}
+function setMode(m){
+  stop();mode=m;done.clear();gesture=null;light(false);board.classList.remove('solved');board.style.setProperty('--x','50%');board.style.setProperty('--y','50%');
+  pool=data.map((_,i)=>i).filter(i=>m==='sound'||data[i].s.length===({one:1,two:2,three:3}[m]));
+  pic.style.setProperty('--cols',pool.length>10?5:pool.length>4?4:2);board.dataset.small=String(pool.length<=2);
+  pic.replaceChildren(...pool.map(i=>tile(i,'left')));
+  document.querySelectorAll('.mode').forEach(b=>{b.classList.toggle('active',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m))});
+  next();
+}
+function showOffer(){stop();$('offer').hidden=false;$('offer').scrollIntoView({behavior:'smooth'})}
+function options(){const ix=pool.indexOf(target),start=Math.floor(ix/4)*4;let group=pool.slice(start,start+4);if(group.length<2&&pool.length>1)group=pool.slice(Math.max(0,pool.length-4));return group}
+function next(){
+  stop();gesture=null;found=false;matched=false;board.classList.remove('solved','beam-ready');mark(pic,-1);target=pool.find(i=>!done.has(i))??-1;
+  $('count').textContent=done.size+' / '+pool.length;matches.replaceChildren();matches.classList.add('waiting');nextButton.disabled=true;nextButton.textContent='Следующее задание →';
+  if(target<0){light(false);$('targetImg').hidden=true;say('⭐ Молодец! Все задания выполнены! Нажми «Сначала», чтобы сыграть ещё раз.');return}
+  $('targetImg').hidden=false;$('targetImg').src=data[target].img;$('targetImg').alt=data[target].n;
+  say(on?promptText():promptText()+' Включи фонарик.');
+  matches.replaceChildren(...options().map(i=>tile(i,'right')));
+}
+function discover(i){
+  if(target<0||found||matched)return;
+  if(!on){say('Сначала включи фонарик. '+promptText());return}
+  if(i!==target){say('Попробуй ещё раз! '+promptText());return}
+  found=true;board.classList.add('solved');mark(pic,i);matches.classList.remove('waiting');stop();
+  say((mode==='sound'?'Верно! Повтори голос животного.':data[i].s.join(' — ')+' · Повтори.')+' Затем нажми такую же картинку справа.');
+  play(data[i].voice,()=>{if(mode==='sound')play(data[i].sound)});
+}
+function match(i){
+  if(target<0||matched)return;
+  if(!found){say('Сначала найди нужное животное фонариком слева. '+promptText());return}
+  if(i!==target){say('Попробуй ещё раз — найди такую же картинку справа.');return}
+  matched=true;mark(matches,i);done.add(i);$('count').textContent=done.size+' / '+pool.length;
+  say('⭐ Верно! '+(done.size===pool.length?'Все животные найдены. Нажми «Завершить».':'Нажми «Следующее задание».'));
+  nextButton.textContent=done.size===pool.length?'Завершить ✓':'Следующее задание →';nextButton.disabled=false;
+}
+function move(e){
+  if(gesture&&e.pointerId===gesture.id&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12)gesture.cancelled=true;
+  if(!on||found)return;
+  const r=board.getBoundingClientRect();if(!r.width||!r.height)return;
+  const tile=document.elementFromPoint(e.clientX,e.clientY)?.closest('#picture button');
+  if(!tile||!pic.contains(tile)){board.classList.remove('beam-ready');return}
+  const t=tile.getBoundingClientRect();if(t.width<4||t.height<4){board.classList.remove('beam-ready');return}
+  // The ellipse is inscribed inside the currently pointed-at card.
+  // Even at its edge, light cannot spill into a neighboring tile.
+  board.style.setProperty('--x',(t.left-r.left+t.width/2)+'px');
+  board.style.setProperty('--y',(t.top-r.top+t.height/2)+'px');
+  board.style.setProperty('--beam-rx',Math.max(1,t.width/2-2)+'px');
+  board.style.setProperty('--beam-ry',Math.max(1,t.height/2-2)+'px');
+  board.classList.add('beam-ready');
+}
+board.onpointerdown=e=>{gesture={id:e.pointerId,x:e.clientX,y:e.clientY,tile:e.target.closest('#picture button'),cancelled:false};move(e)};
+board.onpointermove=move;
+board.onpointerup=e=>{move(e);if(!gesture||gesture.id!==e.pointerId)return;const t=gesture.tile,r=t?.getBoundingClientRect();if(!r||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gesture.cancelled=true};
+board.onpointercancel=()=>{if(gesture)gesture.cancelled=true;board.classList.remove('beam-ready')};
+board.onpointerleave=()=>board.classList.remove('beam-ready');
+window.addEventListener('resize',()=>board.classList.remove('beam-ready'));
+$('toggle').onclick=()=>{if(target<0)return;gesture=null;light(!on);if(!found)say(on?promptText()+' Води лучом и нажми на животное.':promptText()+' Включи фонарик.')};
+$('newtask').onclick=cue;
+$('reset').onclick=()=>setMode(mode);
+nextButton.onclick=()=>{if(matched)next()};
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+setMode('sound');
+`;
+  html=html.slice(0,start)+logic+html.slice(end);
+  document.open();document.write(html);document.close();
+}catch(error){const status=document.getElementById('loading');if(status){status.textContent='Не удалось загрузить игру. ';const retry=document.createElement('button');retry.textContent='Попробовать ещё раз';retry.onclick=()=>location.reload();status.append(retry)}console.error(error)}
+})();
+</script></body></html>
